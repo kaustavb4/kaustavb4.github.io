@@ -6,17 +6,20 @@ function Type() {
     <Typewriter
       options={{
         strings: [
-          "Software Developer",
-          "Freelancer",
-          "MERN Stack Developer",
-          "Open Source Contributor",
+          "Mechanical Engineering Student",
+          "Materials Researcher",
+          "Data Science Minor @ UW-Madison",
         ],
         autoStart: true,
         loop: true,
-        deleteSpeed: 50,
+        deleteSpeed: 100,
       }}
     />
   );
 }
 
+
 export default Type;
+
+
+

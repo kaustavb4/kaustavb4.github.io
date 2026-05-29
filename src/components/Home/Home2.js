@@ -1,60 +1,56 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
-import myImg from "../../Assets/avatar.svg";
-import Tilt from "react-parallax-tilt";
 
 function Home2() {
   return (
     <Container fluid className="home-about-section" id="about">
       <Container>
-        <Row>
-          <Col md={8} className="home-about-description">
+        <Row className="justify-content-center">
+          <Col md={8} className="home-about-description" style={{ textAlign: "center" }}>
             <h1 style={{ fontSize: "2.6em" }}>
-              LET ME <span className="purple"> INTRODUCE </span> MYSELF
+              ABOUT <span style={{ color: "#00aaff" }}> ME </span> 
             </h1>
-            <p className="home-about-body">
-              I’m a Software Engineer who loves transforming ideas into
-              reliable, scalable products. Over time, I’ve explored several
-              technologies and found my passion in building high-performance
-              systems and intuitive user experiences.
+            <p className="home-about-body" style={{ textAlign: "center" }}>
+              I'm a Mechanical Engineering student at the University of
+              Wisconsin–Madison with a minor in Data Science, passionate about
+              building systems at the intersection of robotics and
+              environmental sustainability.
               <br />
               <br />
-              I’m proficient in
+              I'm comfortable working with
               <i>
-                <b className="purple">
+                <b style={{ color: "#00aaff" }}>
                   {" "}
-                  JavaScript, C++, Rust, Node.js, and Java{" "}
+                  Python, MATLAB, and CAD tools{" "}
                 </b>
               </i>
-              — and I enjoy working across both backend and frontend stacks.
+              — and I enjoy applying engineering principles to real-world
+              research problems.
               <br />
               <br />
-              My key areas of interest include developing
+              My key areas of interest include
               <i>
-                <b className="purple">
+                <b style={{ color: "#00aaff" }}>
                   {" "}
-                  Web Applications, Blockchain Solutions,{" "}
+                  robotics, adaptive locomotion systems,{" "}
                 </b>
               </i>
-              and exploring new ways to bridge on-chain and off-chain systems.
+              and finding innovative ways to make machines more responsive to
+              their environments.
               <br />
               <br />
-              Whenever possible, I love building projects with
-              <b className="purple"> Node.js </b> and modern frameworks like{" "}
+              Outside of academics, I'm involved in
+              <b style={{ color: "#00aaff" }}> making music </b> and compete in
+              intramural{" "}
               <i>
-                <b className="purple">React.js</b> and{" "}
-                <b className="purple">Next.js</b>.
+                <b style={{ color: "#00aaff" }}>basketball and soccer.</b>
               </i>
             </p>
-          </Col>
-          <Col md={4} className="myAvtar">
-            <Tilt>
-              <img src={myImg} className="img-fluid" alt="avatar" />
-            </Tilt>
           </Col>
         </Row>
       </Container>
     </Container>
   );
 }
+
 export default Home2;
