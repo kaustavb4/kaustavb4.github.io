@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import windmill from '../assets/windmill.jpg';
 import crane from '../assets/crane.jpg';
 import airplane from '../assets/airplane.jpg';
+import tableLeg from '../assets/table-leg.png';
 import robotRender from '../assets/renders/robot.png';
 import printerRender from '../assets/renders/printer.png';
 import tunnelRender from '../assets/renders/tunnel.png';
@@ -40,6 +41,8 @@ export interface Project {
   /** 3D model shown on the project page; see src/lib/models.ts. */
   model?: string;
   sections?: { heading: string; body: string[] }[];
+  /** CAD image with a transparent background, shown whole on a lit panel. */
+  cad?: { src: ImageMetadata; alt: string; caption: string };
   embed?: { title: string; src: string };
 }
 
@@ -177,6 +180,11 @@ export const projects: Project[] = [
     context: 'Independent project',
     date: 'Started summer 2026',
     tools: ['CAD', 'Sensors', 'Controls'],
+    cad: {
+      src: tableLeg,
+      alt: 'CAD model of one leg: two triangular plates joined by four straight links and pins, with the foot at the bottom',
+      caption: 'The real leg linkage, in CAD.',
+    },
     sections: [
       {
         heading: 'The idea',
