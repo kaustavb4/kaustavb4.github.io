@@ -1,8 +1,10 @@
-// The walking table's leg, from the CAD model. Joints at rest, measured from the CAD
-// picture (so approximate), with the crank's center at 0,0 and y up.
+// The walking table's leg, from the CAD model.
 type Pt = [number, number];
 
-export const REST = {
+const turn = (p: Pt, a: number): Pt => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+
+// Joints measured from the CAD picture (so approximate), crank center at 0,0 and y up.
+const CAD = {
   O: [0, 0], // crank center, fixed to the frame
   C: [-364, 289], // top plate's pivot, fixed to the frame
   A: [-223, 604],
@@ -13,11 +15,15 @@ export const REST = {
   M: [-209, -174],
   H: [-82, -464], // foot
 } satisfies Record<string, Pt>;
-export type Joint = keyof typeof REST;
+export type Joint = keyof typeof CAD;
+
+/** The whole leg is tilted this much, which makes the foot travel level with the ground. */
+const TILT = (6 * Math.PI) / 180;
+/** Joints at rest. */
+export const REST = Object.fromEntries(Object.entries(CAD).map(([j, p]) => [j, turn(p as Pt, TILT)])) as Record<Joint, Pt>;
 
 const sub = (p: Pt, q: Pt): Pt => [p[0] - q[0], p[1] - q[1]];
 const plus = (p: Pt, q: Pt): Pt => [p[0] + q[0], p[1] + q[1]];
-const turn = (p: Pt, a: number): Pt => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
 const dist = (a: Joint, b: Joint) => Math.hypot(...sub(REST[a], REST[b]));
 /** Direction from one joint to another. */
 export const heading = (p: Pt, q: Pt) => Math.atan2(q[1] - p[1], q[0] - p[0]);

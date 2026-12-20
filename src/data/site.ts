@@ -3,6 +3,8 @@ import type { ImageMetadata } from 'astro';
 import windmill from '../assets/windmill.jpg';
 import crane from '../assets/crane.jpg';
 import airplane from '../assets/airplane.jpg';
+import wheelAssembly from '../assets/wheel/assembly.jpg';
+import wheelCad from '../assets/wheel/cad.jpg';
 import tableLeg from '../assets/table-leg.png';
 import robotRender from '../assets/renders/robot.png';
 import printerRender from '../assets/renders/printer.png';
@@ -43,6 +45,8 @@ export interface Project {
   /** Replaces the line under the 3D model. */
   modelNote?: string;
   sections?: { heading: string; body: string[] }[];
+  /** Pictures after the 3D model, two across. `tint` colors a white background. */
+  gallery?: { src: ImageMetadata; alt: string; caption: string; tint?: boolean }[];
   /** CAD image with a transparent background, shown whole on a lit panel. */
   cad?: { src: ImageMetadata; alt: string; caption: string; motion?: string };
   embed?: { title: string; src: string };
@@ -53,21 +57,29 @@ export const projects: Project[] = [
     title: 'Shape-morphing wheel',
     slug: 'shape-morphing-wheel',
     summary:
-      'One 4D-printed robot wheel that turns into a leg, then a ski.',
+      'A 4D-printed robot wheel designed to change into a leg or a ski.',
     context: 'AM2 Lab, UW–Madison',
     date: 'February 2026 – present',
     tools: ['SolidWorks', '3D printing', 'Simulation'],
     model: 'robot',
     render: robotRender,
     glow: '#8c9bb3',
+    gallery: [
+      { src: wheelAssembly, alt: 'Three orange printed rings joined at a hub inside a round black rim', caption: 'Three printed rings, joined inside the rim.' },
+      { src: wheelCad, alt: 'CAD model of the wheel, with three linked rings inside a thin rim', caption: 'The wheel in CAD.', tint: true },
+    ],
     sections: [
       {
         heading: 'The idea',
-        body: ['Wheels are efficient on flat ground, legs can step over things, and skis spread load on soft surfaces. This project puts all three in one printed part, sized for a small four-legged robot called Stanford Pupper.'],
+        body: ['Wheels are efficient on flat ground, legs can step over things, and skis spread load on soft surfaces. This project aims to put all three in one printed part, sized for a small four-legged robot called Stanford Pupper.'],
+      },
+      {
+        heading: 'How it changes shape',
+        body: ['The wheel is printed from a material that softens when it’s warm, so it can be set into a new shape and later return to the first one.'],
       },
       {
         heading: 'What I do',
-        body: ['I model the wheel in SolidWorks, print it in the lab and simulate how it handles load in each shape.'],
+        body: ['I model the wheel in SolidWorks, print it in the lab and simulate how it handles load.'],
       },
       {
         heading: 'Leading the team',
@@ -303,10 +315,11 @@ export const stops: TrackStop[] = [
     label: 'Wheel',
     x: 11.5,
     zoom: 0.88,
-    title: 'Wheels that turn into legs, then skis',
-    text: 'This is my research. I design and 4D print a robot wheel with liquid metal inside, so one part can roll, step and slide. It’s made for a four-legged robot called Stanford Pupper.',
+    title: 'Wheels that want to be legs',
+    text: 'This is my research. I design and 4D print a robot wheel that softens when it’s heated, so one part could roll, step or slide. It’s for a four-legged robot called Stanford Pupper.',
     meta: 'AM2 Lab, 2026 – present',
     link: { href: '/project/shape-morphing-wheel', text: 'How the wheel works' },
+    photo: { src: wheelAssembly, alt: 'The real wheel, with three orange printed rings inside a black rim' },
   },
   {
     id: 'printer',

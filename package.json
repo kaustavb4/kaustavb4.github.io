@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview --port 3000",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build"
+    "deploy": "gh-pages -d build --nojekyll"
   },
   "dependencies": {
     "@fontsource-variable/hubot-sans": "^5.3.1",
