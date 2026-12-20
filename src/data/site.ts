@@ -115,12 +115,12 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: 'Autonomous crane',
+    title: 'Joystick-controlled crane',
     slug: 'crane',
     model: 'crane',
     render: craneRender,
     glow: '#7d7468',
-    summary: 'It lifts a load, drives it over and sets it down on a target without tipping.',
+    summary: 'A four-motor crane that lifts a load, drives it over and sets it down on a target.',
     context: 'ME 201, team of three',
     date: 'Spring 2025',
     tools: ['CAD', 'Arduino', '3D printing'],
@@ -129,11 +129,11 @@ export const projects: Project[] = [
     sections: [
       {
         heading: 'The brief',
-        body: ['Lift a load, drive a set distance without help, and place the load on a target.'],
+        body: ['Lift a load, drive a set distance, and place the load on a target.'],
       },
       {
         heading: 'How it works',
-        body: ['An Arduino runs the drive motors, the arm and a moving counterweight. The counterweight shifts as the arm extends, which keeps the crane upright. We worked out the tipping point in CAD before building anything, then tuned it through testing.'],
+        body: ['Two joysticks run four motors through an Arduino. I wrote the control code and did the wiring. The controls get finer near the center of the stick, and the counterweight holds still during a lift so the crane is less likely to tip.'],
       },
     ],
     embed: { title: 'Crane demo video', src: 'https://www.youtube-nocookie.com/embed/VmnEWTnlXfQ' },
@@ -249,7 +249,7 @@ export const projects: Project[] = [
 export const experience = [
   {
     place: 'Adaptive Materials & Advanced Manufacturing (AM2) Lab',
-    role: 'Undergraduate research assistant',
+    role: 'Undergraduate research assistant, team lead',
     date: 'Feb 2026 – present',
     body: 'Designing, printing and simulating a shape-morphing robot wheel, and helping develop the lab’s resin printer.',
   },
@@ -358,7 +358,7 @@ export const stops: TrackStop[] = [
     x: 87,
     model: 'crane',
     title: 'A crane that keeps its balance',
-    text: 'It drives itself, lifts a load and drops it on target. The counterweight slides back as the load moves out, so it doesn’t tip.',
+    text: 'You drive it with two joysticks. It lifts a load and sets it down on a target, and a counterweight helps keep it upright. I wrote the control code.',
     meta: 'ME 201, team of three, spring 2025',
     link: { href: '/project/crane', text: 'Watch it run' },
     photo: { src: crane, alt: 'The real crane, with a 3D-printed truss arm and a lot of wiring' },
