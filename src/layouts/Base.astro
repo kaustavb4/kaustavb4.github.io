@@ -21,7 +21,10 @@ const image = new URL('/og.png', Astro.site);
     <link rel="preload" href={tektur} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={hubot} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={url} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* The version makes browsers drop the old icon, which they keep for a long time. */}
+    <link rel="icon" href="/favicon.ico?v=kb" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=kb" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=kb" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={full} />
