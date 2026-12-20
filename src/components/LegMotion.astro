@@ -1,0 +1,71 @@
+---
+// One leg of the walking table, drawn from the same motion as the 3D model.
+import { legPath, REST, solveLeg } from '../lib/leg';
+const { joints } = solveLeg(Math.atan2(REST.D[1], REST.D[0]));
+const trace = Array.from({ length: 120 }, (_, i) => solveLeg((i / 120) * Math.PI * 2).joints.H);
+const ground = -Math.min(...trace.map((p) => p[1]));
+const parts = [
+  ['DF', 'orange', 40], ['DA', 'grey', 40], ['BG', 'blue', 40], ['CM', 'blue', 40],
+  ['CAB', 'steel', 44], ['FGH', 'dark', 58], ['OD', 'crank', 44],
+] as const;
+---
+
+<svg data-leg viewBox="-900 -720 1200 1300" role="img" aria-label="Animation of one leg: a turning crank makes the foot lift, swing forward and push back along the ground">
+  <line class="ground" x1="-900" x2="300" y1={ground + 30} y2={ground + 30} />
+  {parts.map(([names, color, w]) => (
+    <>
+      <path class="edge" data-part={names} d={legPath(joints, names)} stroke-width={w + 7} />
+      <path class={color} data-part={names} d={legPath(joints, names)} stroke-width={w} />
+    </>
+  ))}
+  {[...'ABDFGM'].map((j) => <circle data-pin={j} cx={joints[j as 'A'][0]} cy={-joints[j as 'A'][1]} r="8" />)}
+  {(['O', 'C'] as const).map((j) => <circle class="fixed" cx={REST[j][0]} cy={-REST[j][1]} r="13" />)}
+  <path class="trace" d={'M' + trace.map((p) => `${p[0].toFixed(1)} ${(-p[1]).toFixed(1)}`).join('L') + 'Z'} />
+  <circle class="foot" data-pin="H" cx={joints.H[0]} cy={-joints.H[1]} r="15" />
+</svg>
+
+<style>
+  svg { display: block; width: 100%; height: 100%; }
+  path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .edge { stroke: #14161a; }
+  .steel { stroke: #5d7d93; }
+  .dark { stroke: #606266; }
+  .crank { stroke: #8fa5b0; }
+  .grey { stroke: #d3d6d9; }
+  .blue { stroke: #2f55b8; }
+  .orange { stroke: #d06a0c; }
+  .trace { stroke: #ffffff; stroke-width: 7; stroke-dasharray: 2 20; }
+  .ground { stroke: #14161a; stroke-width: 5; }
+  circle { fill: #14161a; }
+  .fixed { fill: #ffffff; stroke: #14161a; stroke-width: 8; }
+  .foot { fill: #ffffff; }
+</style>
+
+<script>
+  import { legPath, REST, solveLeg, type Joint } from '../lib/leg';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<SVGSVGElement>('[data-leg]').forEach((svg) => {
+    const parts = [...svg.querySelectorAll<SVGPathElement>('[data-part]')];
+    const pins = [...svg.querySelectorAll<SVGCircleElement>('[data-pin]')];
+    let angle = Math.atan2(REST.D[1], REST.D[0]);
+    let last = 0;
+    let frame = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      // Clockwise, so the foot pushes back and the table would walk to the right.
+      if (!still.matches) angle -= Math.min(0.05, (now - last) / 1000) * 1.7;
+      last = now;
+      const { joints } = solveLeg(angle);
+      for (const p of parts) p.setAttribute('d', legPath(joints, p.dataset.part!));
+      for (const c of pins) {
+        const [x, y] = joints[c.dataset.pin as Joint];
+        c.setAttribute('cx', x.toFixed(1));
+        c.setAttribute('cy', (-y).toFixed(1));
+      }
+    };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e.isIntersecting) frame = requestAnimationFrame(tick);
+    }).observe(svg);
+  });
+</script>

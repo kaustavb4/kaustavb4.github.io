@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Exhibit from '../../components/Exhibit.astro';
+import LegMotion from '../../components/LegMotion.astro';
 import Tile from '../../components/Tile.astro';
 import { projects } from '../../data/site';
 
@@ -22,7 +23,7 @@ const { project: p, next } = Astro.props;
       <p class="lede">{p.summary}</p>
     </div>
 
-    {p.model && <Exhibit model={p.model} />}
+    {p.model && <Exhibit model={p.model} note={p.modelNote} />}
     {p.image && (
       <div class="wrap narrow real">
         <Image class="photo fade" src={p.image} alt={p.alt!} widths={[480, 800, 1000]} sizes="(min-width: 1000px) 60rem, 90vw" />
@@ -30,12 +31,18 @@ const { project: p, next } = Astro.props;
     )}
 
     {p.cad && (
-      <figure class="wrap narrow real">
-        <div class="cad" style={`--glow:${p.glow}`}>
-          <Image class="fade" src={p.cad.src} alt={p.cad.alt} widths={[400, p.cad.src.width]} sizes="(min-width: 860px) 36rem, 80vw" />
-        </div>
-        <figcaption class="muted">{p.cad.caption}</figcaption>
-      </figure>
+      <div class="wrap narrow real pair" style={`--glow:${p.glow}`}>
+        <figure>
+          <div class="cad"><Image class="fade" src={p.cad.src} alt={p.cad.alt} widths={[400, p.cad.src.width]} sizes="(min-width: 860px) 24rem, 75vw" /></div>
+          <figcaption class="muted">{p.cad.caption}</figcaption>
+        </figure>
+        {p.cad.motion && (
+          <figure>
+            <div class="cad"><LegMotion /></div>
+            <figcaption class="muted">{p.cad.motion}</figcaption>
+          </figure>
+        )}
+      </div>
     )}
 
     <div class="wrap narrow body">
@@ -73,9 +80,10 @@ const { project: p, next } = Astro.props;
   .lede { font-size: clamp(1.25rem, 2.3vw, 1.75rem); line-height: 1.35; max-width: 30em; margin-top: 1.25rem; color: var(--muted); text-wrap: balance; }
   .real { padding-top: 1.25rem; }
   .photo { width: 100%; height: auto; max-height: 80vh; object-fit: cover; border-radius: var(--radius); }
-  figure { margin: 0 auto; }
-  .cad { border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 3rem); background: radial-gradient(75% 75% at 50% 50%, color-mix(in oklab, var(--glow) 80%, white), var(--glow) 55%, color-mix(in oklab, var(--glow) 55%, var(--tile))); }
-  .cad :global(img) { width: 100%; height: auto; max-height: clamp(22rem, 78vh, 46rem); object-fit: contain; }
+  .pair { display: grid; gap: 1.25rem; }
+  figure { margin: 0; min-width: 0; }
+  .cad { aspect-ratio: 1 / 1.1; border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2.5rem); background: radial-gradient(75% 75% at 50% 50%, color-mix(in oklab, var(--glow) 80%, white), var(--glow) 55%, color-mix(in oklab, var(--glow) 55%, var(--tile))); }
+  .cad :global(img) { width: 100%; height: 100%; object-fit: contain; }
   figcaption { font-size: 0.9rem; padding-top: 0.6rem; }
   .body { padding-top: clamp(2.5rem, 5vw, 4rem); }
   dl { display: grid; gap: 1.5rem 3rem; }
@@ -89,6 +97,7 @@ const { project: p, next } = Astro.props;
   .next { padding-top: clamp(2.5rem, 5vw, 4rem); }
   .next > p { padding-top: 1.5rem; }
   @media (min-width: 860px) {
+    .pair { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
     dl { grid-template-columns: repeat(3, 1fr); }
     section { grid-template-columns: 1fr 2fr; }
     section:has(iframe) { grid-template-columns: 1fr; }

@@ -9,6 +9,8 @@ export const mat = {
   curing: new THREE.MeshPhysicalMaterial({ color: 0xe62a00, roughness: 0.35, clearcoat: 0.5 }), // the part in the printer
   pvc: new THREE.MeshStandardMaterial({ color: 0xfbf8f0, roughness: 0.55, side: THREE.DoubleSide }),
   black: new THREE.MeshStandardMaterial({ color: 0x17151a, roughness: 0.5, metalness: 0.2 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x5f8ba8, roughness: 0.45, metalness: 0.15 }),
+  slate: new THREE.MeshStandardMaterial({ color: 0x595d64, roughness: 0.5, metalness: 0.15 }),
   violet: new THREE.MeshStandardMaterial({ color: 0x3b1fd6, roughness: 0.4, metalness: 0.1 }),
   glow: new THREE.MeshStandardMaterial({ color: 0x8f7bff, emissive: 0x6a4dff, emissiveIntensity: 2.2 }),
   lamp: new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xffe9a8, emissiveIntensity: 1.6 }),

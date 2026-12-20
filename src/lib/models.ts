@@ -2,6 +2,7 @@
 // that animates it: t = seconds, wind = how fast the robot is moving.
 import * as THREE from 'three';
 import { add, ball, box, cyl, mat, Rods, Sweep } from './kit';
+import { heading, REST, solveLeg, type Joint } from './leg';
 import { blend, N, spokes, SPOKES, type Pt } from './morph';
 
 type Tick = (t: number, dt: number, wind: number) => void;
@@ -187,70 +188,98 @@ const crane: Builder = (g) => {
   };
 };
 
-// A real planar leg linkage, solved each frame. It uses Theo Jansen's published
-// proportions as a stand-in until the table's own leg geometry is final.
-function leg(angle: number): Pt[][] {
-  const meet = (a: Pt, ra: number, b: Pt, rb: number, pick: (p: Pt, q: Pt) => boolean): Pt => {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const d = Math.hypot(dx, dy);
-    const m = (ra * ra - rb * rb + d * d) / (2 * d);
-    const h = Math.sqrt(Math.max(0, ra * ra - m * m));
-    const mx = a[0] + (m * dx) / d;
-    const my = a[1] + (m * dy) / d;
-    const p: Pt = [mx + (h * dy) / d, my - (h * dx) / d];
-    const q: Pt = [mx - (h * dy) / d, my + (h * dx) / d];
-    return pick(p, q) ? p : q;
+/** A flat plate or link: rounded around its pin holes, with a window if it has three. */
+function plate(pins: { at: Pt; r: number }[], depth: number) {
+  const [a, b, c] = pins.map((p) => p.at);
+  if (c && (b[0] - a[0]) * (c[1] - a[1]) < (b[1] - a[1]) * (c[0] - a[0])) pins = [...pins].reverse();
+  const n = pins.length;
+  // Outward direction of the straight edge that leaves pin i.
+  const out = (i: number) => {
+    const p = pins[i % n];
+    const q = pins[(i + 1) % n];
+    return heading(p.at, q.at) - Math.acos((p.r - q.r) / Math.hypot(q.at[0] - p.at[0], q.at[1] - p.at[1]));
   };
-  const up = (p: Pt, q: Pt) => p[1] > q[1];
-  const down = (p: Pt, q: Pt) => p[1] < q[1];
-  const left = (p: Pt, q: Pt) => p[0] < q[0];
-  const O: Pt = [0, 0];
-  const B: Pt = [-38, -7.8];
-  const A: Pt = [15 * Math.cos(angle), 15 * Math.sin(angle)];
-  const C = meet(A, 50, B, 41.5, up);
-  const D = meet(B, 40.1, C, 55.8, left);
-  const E = meet(A, 61.9, B, 39.3, down);
-  const F = meet(D, 39.4, E, 36.7, left);
-  const G = meet(F, 65.7, E, 49, down);
-  return [[O, A], [A, C], [A, E], [B, C], [B, D], [C, D], [B, E], [D, F], [E, F], [F, G], [E, G]];
+  const shape = new THREE.Shape();
+  pins.forEach((p, i) => shape.absarc(p.at[0], p.at[1], p.r, out(i + n - 1), out(i), false));
+  if (c) {
+    const side = [0, 1, 2].map((i) => Math.hypot(pins[(i + 1) % 3].at[0] - pins[(i + 2) % 3].at[0], pins[(i + 1) % 3].at[1] - pins[(i + 2) % 3].at[1]));
+    const round = side[0] + side[1] + side[2];
+    const mid = [0, 1].map((k) => pins.reduce((sum, p, i) => sum + (p.at[k] * side[i]) / round, 0));
+    const [p, q, r] = pins.map(({ at }) => new THREE.Vector2(mid[0] + (at[0] - mid[0]) * 0.52, mid[1] + (at[1] - mid[1]) * 0.52));
+    shape.holes.push(new THREE.Path([p, r, q]));
+  }
+  return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -depth / 2);
 }
 
 const table: Builder = (g) => {
-  const S = 0.019;
+  const S = 0.0024;
+  const TOP = 1.72; // table top above the crank
+  const hip: Pt = [REST.C[0] * S, REST.C[1] * S];
   const bot = new THREE.Group();
   g.add(bot);
-  add(bot, box(4.4, 0.16, 2.3, 0.07), mat.pvc, [0, 1.15, 0]);
-  add(bot, box(2, 0.16, 1.4, 0.05), mat.black, [0, 0, 0]);
-  for (const x of [-0.8, 0.8]) for (const z of [-0.6, 0.6]) add(bot, cyl(0.05, 1.1), mat.metal, [x, 0.55, z]);
-  add(bot, cyl(0.22, 0.3), mat.violet, [-1.2, 1.38, 0.4]); // a mug, since it is a table
-  add(bot, new THREE.TorusGeometry(0.12, 0.035, 10, 20), mat.violet, [-0.97, 1.38, 0.4]);
-  const eye = add(bot, box(0.5, 0.22, 0.3, 0.06), mat.black, [1.9, 0.98, 0.7]);
+  add(bot, box(4.4, 0.16, 2.3, 0.07), mat.pvc, [0, TOP, 0]);
+  add(bot, box(2.1, 0.16, 1.1, 0.05), mat.black, [0, 0, 0]);
+  for (const x of [hip[0], -hip[0]]) {
+    for (const z of [-0.45, 0.45]) add(bot, cyl(0.05, TOP), mat.metal, [x, TOP / 2, z]);
+    add(bot, cyl(0.035, 2.12), mat.metal, [x, hip[1], 0], [Math.PI / 2, 0, 0]);
+  }
+  add(bot, cyl(0.045, 2.12), mat.metal, [0, 0, 0], [Math.PI / 2, 0, 0]);
+  add(bot, cyl(0.22, 0.3), mat.violet, [-1.2, TOP + 0.23, 0.4]); // a mug, since it is a table
+  add(bot, new THREE.TorusGeometry(0.12, 0.035, 10, 20), mat.violet, [-0.97, TOP + 0.23, 0.4]);
+  const eye = add(bot, box(0.5, 0.22, 0.3, 0.06), mat.black, [1.9, TOP - 0.17, 0.7]);
   add(eye, ball(0.07), mat.glow, [0.1, 0, 0.15]);
-  const rods = new Rods(bot, 8 * 11, mat.resin, 0.07, 0.07);
-  const feet = new THREE.InstancedMesh(ball(0.09), mat.black, 8);
-  feet.castShadow = true;
-  feet.frustumCulled = false;
-  bot.add(feet);
+
+  // Two mirrored legs share each crank; four cranks make eight legs.
+  const legs = [-0.96, -0.7, 0.7, 0.96].flatMap((z) =>
+    [0, Math.PI].map((flip) => ({ z, flip, phase: (Math.abs(z) > 0.8 ? 0 : Math.PI) + (z > 0 ? Math.PI / 2 : 0) })),
+  );
+  // Each part turns about its first joint. Layers and colors follow the CAD model.
+  const part = (from: Joint, pins: Joint[], m: THREE.Material, layer: number, big = 20) => {
+    const geo = plate(pins.map((j) => ({ at: [(REST[j][0] - REST[from][0]) * S, (REST[j][1] - REST[from][1]) * S], r: (j === 'H' ? 40 : big) * S })), 0.04);
+    const mesh = new THREE.InstancedMesh(geo, m, legs.length);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    bot.add(mesh);
+    return { mesh, from, to: pins.find((j) => j !== from)!, layer };
+  };
+  const parts = [
+    part('C', ['C', 'A', 'B'], mat.steel, 1),
+    part('M', ['F', 'G', 'H'], mat.slate, 1, 22),
+    part('O', ['O', 'D'], mat.steel, 2),
+    part('D', ['D', 'A'], mat.pvc, 0),
+    part('B', ['B', 'G'], mat.violet, 0),
+    part('C', ['C', 'M'], mat.violet, 0),
+    part('D', ['D', 'F'], mat.resin, -1),
+  ];
+  const held: Joint[] = ['A', 'B', 'D', 'F', 'G', 'M', 'H'];
+  const pins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.15, 12).rotateX(Math.PI / 2), mat.metal, legs.length * held.length);
+  pins.frustumCulled = false;
+  bot.add(pins);
+
+  const side = new THREE.Object3D(); // a leg's own frame; mirrored legs are turned around
   const o = new THREE.Object3D();
+  side.add(o);
   return (t) => {
     let low = 0;
-    let n = 0;
-    let f = 0;
-    for (const z of [-0.95, -0.75, 0.75, 0.95])
-      for (const m of [1, -1]) {
-        const phase = (Math.abs(z) > 0.8 ? 0 : Math.PI) + (z > 0 ? Math.PI / 2 : 0);
-        const a = -t * 2.2 + phase;
-        const bars = leg(m === 1 ? a : Math.PI - a);
-        for (const [p, q] of bars) rods.set(n++, [p[0] * S * m, p[1] * S], [q[0] * S * m, q[1] * S], z);
-        const foot = bars[10][1];
-        o.position.set(foot[0] * S * m, foot[1] * S, z);
+    legs.forEach(({ z, flip, phase }, n) => {
+      const a = phase - t * 1.9;
+      const { joints } = solveLeg(flip ? Math.PI - a : a);
+      side.position.z = z;
+      side.rotation.y = flip;
+      side.updateMatrix();
+      const put = (mesh: THREE.InstancedMesh, i: number, [x, y]: Pt, layer: number, spin: number) => {
+        o.position.set(x * S, y * S, layer * 0.045);
+        o.rotation.z = spin;
         o.updateMatrix();
-        feet.setMatrixAt(f++, o.matrix);
-        low = Math.min(low, foot[1] * S);
-      }
-    feet.instanceMatrix.needsUpdate = true;
-    bot.position.y = 0.09 - low;
+        mesh.setMatrixAt(i, o.matrix.premultiply(side.matrix));
+      };
+      for (const p of parts) put(p.mesh, n, joints[p.from], p.layer, heading(joints[p.from], joints[p.to]) - heading(REST[p.from], REST[p.to]));
+      held.forEach((j, k) => put(pins, n * held.length + k, joints[j], 0, 0));
+      low = Math.min(low, joints.H[1] * S);
+    });
+    for (const p of parts) p.mesh.instanceMatrix.needsUpdate = true;
+    pins.instanceMatrix.needsUpdate = true;
+    bot.position.y = 40 * S - low;
     bot.position.x = Math.sin(t * 0.3) * 0.5;
   };
 };

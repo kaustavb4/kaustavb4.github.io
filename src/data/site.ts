@@ -40,9 +40,11 @@ export interface Project {
   glow?: string;
   /** 3D model shown on the project page; see src/lib/models.ts. */
   model?: string;
+  /** Replaces the line under the 3D model. */
+  modelNote?: string;
   sections?: { heading: string; body: string[] }[];
   /** CAD image with a transparent background, shown whole on a lit panel. */
-  cad?: { src: ImageMetadata; alt: string; caption: string };
+  cad?: { src: ImageMetadata; alt: string; caption: string; motion?: string };
   embed?: { title: string; src: string };
 }
 
@@ -180,10 +182,12 @@ export const projects: Project[] = [
     context: 'Independent project',
     date: 'Started summer 2026',
     tools: ['CAD', 'Sensors', 'Controls'],
+    modelNote: 'A model I made for this site. The legs move the way my CAD design does.',
     cad: {
       src: tableLeg,
       alt: 'CAD model of one leg: two triangular plates joined by four straight links and pins, with the foot at the bottom',
       caption: 'The real leg linkage, in CAD.',
+      motion: 'How it moves. The dots trace the path of the foot.',
     },
     sections: [
       {

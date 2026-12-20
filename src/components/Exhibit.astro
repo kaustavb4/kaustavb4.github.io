@@ -1,7 +1,7 @@
 ---
 // One model with the robot driving up to it, for the top of a project page.
-interface Props { model: string }
-const { model } = Astro.props;
+interface Props { model: string; note?: string }
+const { model, note = 'A model I made for this site, not the real geometry.' } = Astro.props;
 const wheel = model === 'robot';
 ---
 
@@ -16,7 +16,7 @@ const wheel = model === 'robot';
     )}
     <canvas aria-hidden="true"></canvas>
   </div>
-  <p class="muted">A model I made for this site, not the real geometry.</p>
+  <p class="muted">{note}</p>
 </div>
 <script is:inline>
   // Hold the space from the first paint; the scene fades into it.
