@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Track from '../components/Track.astro';
+import Tile from '../components/Tile.astro';
+import { projects, experience, skills, statement } from '../data/site';
+// Tile widths, in the order of the project list. Each desktop row adds up to six columns.
+const spans = [4, 2, 3, 3, 2, 4, 2, 4];
+const order = ['Shape-morphing wheel', 'DLP resin printer', 'Vertical-axis wind turbine', 'Autonomous crane', 'Walking table', 'Wind tunnel probe support and airfoils', 'Voice-controlled kitchen', 'Electric and hydrogen aircraft'];
+const tiles = [...projects].sort((a, b) => order.indexOf(a.title) - order.indexOf(b.title));
+const words = statement.split(' ');
+---
+
+<Base>
+  <Track />
+  <div class="lip scene"><div></div></div>
+
+  <p class="wrap narrow say">
+    {words.map((w, i) => <><span style={`--i:${(i / words.length).toFixed(3)};animation-timeline:--say`}>{w}</span>{' '}</>)}
+  </p>
+
+  <section id="work" class="wrap narrow">
+    <h2>Projects</h2>
+    <ul class="grid">
+      {tiles.map((p, i) => (
+        <li style={`--span:${spans[i] ?? 3}`}>
+          <Tile project={p} size={!p.render ? 'small' : spans[i] === 4 ? 'wide' : 'half'} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="experience" class="wrap narrow">
+    <h2>Experience</h2>
+    <ul class="jobs">
+      {experience.map((e) => (
+        <li>
+          <span class="muted">{e.date}</span>
+          <div>
+            <h3>{e.place}</h3>
+            <p class="role">{e.role}</p>
+            <p class="muted">{e.body}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap narrow">
+    <h2>Specs</h2>
+    <dl>
+      <div>
+        <dt>Education</dt>
+        <dd>
+          University of Wisconsin–Madison
+          <span class="muted">B.S. Mechanical Engineering, May 2028 (expected). Certificate in Data Science. Dean’s List.</span>
+        </dd>
+      </div>
+      {skills.map((s) => (
+        <div>
+          <dt>{s.group}</dt>
+          <dd>{s.items}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<style>
+  /* The page slides over the animation like a sheet with rounded corners. */
+  .lip > div { height: var(--radius); background: var(--page); border-radius: var(--radius) var(--radius) 0 0; transition: background-color 0.5s; }
+
+  .say {
+    padding-block: clamp(6rem, 17vw, 13rem) clamp(2rem, 6vw, 5rem);
+    font: 600 clamp(2rem, 5.6vw, 4.5rem)/1.12 var(--display);
+    letter-spacing: -0.015em;
+  }
+  /* Words light up as you scroll past them. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .say { view-timeline: --say; }
+      .say span {
+        /* The timeline is set on each word: the CSS minifier breaks it here. */
+        animation: lit linear both;
+        animation-range: cover calc(22% + var(--i) * 26%) cover calc(30% + var(--i) * 26%);
+      }
+    }
+  }
+  @keyframes lit { from { opacity: 0.2; } }
+
+  section { padding-top: clamp(5rem, 11vw, 9rem); scroll-margin-top: 0; }
+  h2 { margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+  ul { list-style: none; }
+  .grid { display: grid; gap: 1.25rem; }
+  .grid li { display: grid; min-width: 0; }
+
+  .jobs li { display: grid; gap: 0.75rem 3rem; padding-block: clamp(1.75rem, 3vw, 2.5rem); border-top: 1px solid var(--line); }
+  .jobs h3 { font: 600 clamp(1.35rem, 2.4vw, 1.9rem)/1.2 var(--display); text-wrap: balance; }
+  .role { margin-block: 0.4rem 0.6rem; }
+  .jobs .muted { max-width: 36em; }
+
+  dl { background: var(--tile); border-radius: var(--radius); padding: clamp(0.5rem, 1.5vw, 1rem) clamp(1.5rem, 3.5vw, 3rem); transition: background-color 0.5s; }
+  dl > div { display: grid; gap: 0.4rem 3rem; padding-block: clamp(1.4rem, 2.5vw, 2rem); }
+  dl > div + div { border-top: 1px solid var(--line); }
+  dt { font: 600 1.25rem/1.4 var(--display); }
+  dd { max-width: 38em; }
+  dd span { display: block; }
+
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(6, 1fr); }
+    .grid li { grid-column: span var(--span); }
+    .jobs li, dl > div { grid-template-columns: 13rem 1fr; }
+  }
+</style>

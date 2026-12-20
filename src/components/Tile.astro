@@ -1,0 +1,65 @@
+---
+// A project as a tile: the words, and a still of its 3D model under a colored light.
+import { Image } from 'astro:assets';
+import type { Project } from '../data/site';
+interface Props { project: Project; size?: 'wide' | 'half' | 'small'; label?: string }
+const { project: p, size = 'half', label } = Astro.props;
+const Tag = p.slug ? 'a' : 'div';
+---
+
+<Tag class:list={['tile', size]} href={p.slug && `/project/${p.slug}`} style={p.glow && `--glow:${p.glow}`}>
+  <div class="words">
+    {label && <p class="quiet">{label}</p>}
+    <h3>{p.title}</h3>
+    <p class="quiet">{p.summary}</p>
+  </div>
+  {p.render && <div class="model"><Image class="fade" src={p.render} alt="" widths={[400, 700, p.render.width]} sizes={size === 'wide' ? '(min-width: 900px) 40rem, 90vw' : '(min-width: 900px) 28rem, 90vw'} /></div>}
+  {!p.render && <div class="wave" aria-hidden="true">{[22, 45, 30, 70, 100, 58, 84, 40, 62, 28, 48, 18].map((h, i) => <i style={`--h:${h}%;--d:${i * -0.17}s`} />)}</div>}
+</Tag>
+
+<style>
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-height: 30rem;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: #f3f4f6;
+    text-decoration: none;
+    background: var(--tile);
+    isolation: isolate;
+  }
+  /* The light behind the model. */
+  .tile[style]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(90% 75% at 50% 78%, var(--glow), color-mix(in oklab, var(--glow) 45%, var(--tile)) 45%, var(--tile) 100%);
+    opacity: 0.85;
+    transition: opacity 0.5s;
+  }
+  a.tile:hover::before { opacity: 1; }
+  h3 { font: 600 clamp(1.5rem, 2.3vw, 2rem)/1.15 var(--display); text-wrap: balance; }
+  .words { max-width: 27rem; display: grid; gap: 0.5rem; }
+  .quiet { color: #d3d8de; text-wrap: balance; }
+  .model { flex: 1; min-height: 15rem; position: relative; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .model :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+  a.tile:hover .model { transform: scale(1.04); }
+  /* A voice, for the project without a 3D model. */
+  .wave { flex: 1; min-height: 9rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .wave i { width: 0.5rem; height: calc(var(--h) * 0.55); border-radius: 1rem; background: var(--accent); }
+  .wave i:nth-child(3n) { background: #8d7bff; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wave i { animation: speak 1.3s var(--d) ease-in-out infinite alternate; }
+  }
+  @keyframes speak { to { transform: scaleY(0.35); } }
+  .small { min-height: 22rem; }
+  @media (min-width: 900px) {
+    .wide { min-height: 34rem; }
+  }
+  @media (max-width: 899px) { .tile:not(.small) { min-height: 26rem; } }
+</style>

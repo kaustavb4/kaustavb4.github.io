@@ -1,0 +1,140 @@
+---
+import '../styles/global.css';
+import tektur from '@fontsource-variable/tektur/files/tektur-latin-wght-normal.woff2?url';
+import hubot from '@fontsource-variable/hubot-sans/files/hubot-sans-latin-wght-normal.woff2?url';
+import { person } from '../data/site';
+interface Props { title?: string; description?: string }
+const { title, description = person.description } = Astro.props;
+const home = Astro.url.pathname === '/';
+const full = title ? `${title} | ${person.name}` : person.name;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/og.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="preload" href={tektur} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={hubot} as="font" type="font/woff2" crossorigin />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      {!home && <a class="name" href="/">{person.name}</a>}
+      <nav aria-label="Main">
+        <a href="/#work">Work</a>
+        <a href="/#experience">Experience</a>
+        <a href="/resume.pdf">Resume</a>
+        <a href="#contact">Contact</a>
+        <button class="button" type="button" data-theme-toggle><span data-label>Dark</span><span class="mode"> mode</span></button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <div class="wrap narrow">
+        <h2>Let’s build something</h2>
+        <a class="email" href={`mailto:${person.email}`}>{person.email}</a>
+        <p class="links">
+          <a href={person.linkedin}>LinkedIn</a>
+          <a href={person.github}>GitHub</a>
+          <a href="/resume.pdf">Resume (PDF)</a>
+        </p>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+      const word = button.querySelector('[data-label]')!;
+      const label = () => (word.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark');
+      label();
+      button.addEventListener('click', () => {
+        const dark = root.dataset.theme !== 'dark';
+        if (dark) root.dataset.theme = 'dark';
+        else delete root.dataset.theme;
+        try { localStorage.theme = dark ? 'dark' : 'light'; } catch {}
+        label();
+        dispatchEvent(new Event('themechange'));
+      });
+
+      // Photos fade in when they are on screen and fully decoded, and never before
+      // the 3D scene on the same page.
+      const scene = document.querySelector('[data-scene]:not([data-off])');
+      const ready = new Promise<void>((done) => {
+        if (!scene || scene.classList.contains('ready')) done();
+        else addEventListener('sceneready', () => done(), { once: true });
+      });
+      const seen = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          seen.unobserve(e.target);
+          const img = e.target as HTMLImageElement;
+          Promise.all([ready, img.decode().catch(() => {})]).then(() => img.classList.add('in'));
+        }
+      });
+      document.querySelectorAll('img.fade').forEach((img) => seen.observe(img));
+    </script>
+  </body>
+</html>
+
+<style>
+  /* One floating piece of glass; the page scrolls underneath it. */
+  header {
+    position: fixed;
+    z-index: 5;
+    top: 0.9rem;
+    right: max(var(--gutter), calc((100vw - 88rem) / 2 + var(--gutter)));
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 0.35rem 0.4rem 0.35rem 1.4rem;
+    border-radius: 99px;
+    color: #f3f4f6;
+    background: rgb(22 24 28 / 0.78);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 8px 24px rgb(0 0 0 / 0.18);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    font-size: 1rem;
+  }
+  header a { text-decoration: none; padding-block: 0.4rem; transition: color 0.2s; }
+  header a:hover { color: #ff9a78; }
+  .name { font-family: var(--display); font-weight: 600; white-space: nowrap; }
+  nav { display: flex; align-items: center; gap: clamp(0.9rem, 2.4vw, 1.75rem); }
+  nav .button { border-color: transparent; background: rgb(255 255 255 / 0.14); padding: 0.4rem 1rem; }
+  nav .button:hover { background: #f3f4f6; color: #16181c; border-color: transparent; }
+
+  footer { padding-block: clamp(6rem, 14vw, 11rem) clamp(3rem, 6vw, 5rem); }
+  .email {
+    display: inline-block;
+    margin-block: 1.25rem 2.5rem;
+    font-size: clamp(1.15rem, 3vw, 2rem);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .email:hover { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
+  @media (max-width: 760px) {
+    .name { display: none; }
+  }
+  @media (max-width: 560px) {
+    header { left: var(--gutter); right: var(--gutter); padding-left: 1.1rem; font-size: 0.9rem; }
+    nav { flex: 1; justify-content: space-between; gap: 0.5rem; }
+    nav .button { padding: 0.35rem 0.8rem; }
+    .mode { display: none; }
+  }
+</style>

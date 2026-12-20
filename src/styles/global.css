@@ -1,0 +1,94 @@
+@import '@fontsource-variable/tektur';
+@import '@fontsource-variable/hubot-sans';
+
+/* The page: graphite, or black in dark mode. */
+:root {
+  color-scheme: dark;
+  --page: #1d2024;
+  --tile: #292d33;
+  --bg: var(--page);
+  --ink: #f3f4f6;
+  --muted: #a9b0b9;
+  --line: #3d434b;
+  --accent: #ff6a3d;
+  --on-accent: #14161a;
+  --radius: 1.75rem;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --display: 'Tektur Variable', system-ui, sans-serif;
+}
+:root[data-theme='dark'] {
+  --page: #000000;
+  --tile: #141518;
+  --line: #2b2e33;
+}
+
+/* The animation: amber like a resin lab, violet when the lights are off. */
+.scene, .on-scene {
+  --bg: #ffb22e;
+  --ink: #17130a;
+  --muted: #573b00;
+  --line: #c98310;
+  --accent: #3b1fd6;
+  --on-accent: #ffffff;
+  color: var(--ink);
+}
+[data-theme='dark'] :is(.scene, .on-scene) {
+  --bg: #130a2c;
+  --ink: #f5f1ff;
+  --muted: #b9acdf;
+  --line: #43347a;
+  --accent: #ff6a2e;
+  --on-accent: #130a2c;
+}
+.scene { background: var(--bg); transition: background-color 0.5s; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.5s;
+  font: 400 1.125rem/1.5 'Hubot Sans Variable', system-ui, sans-serif;
+  letter-spacing: 0.005em;
+  overflow-x: clip;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); letter-spacing: -0.015em; font-weight: 600; }
+h2 { font-size: clamp(2.1rem, 5vw, 3.75rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--line); text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; transition: text-decoration-color 0.2s; }
+a:hover { text-decoration-color: var(--accent); }
+.scene a { text-decoration-color: var(--accent); }
+img, iframe { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+.wrap { padding-inline: var(--gutter); max-width: 88rem; margin-inline: auto; }
+.narrow { max-width: calc(72rem + 2 * var(--gutter)); }
+.button {
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  background: none;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  padding: 0.25rem 0.9rem;
+  cursor: pointer;
+}
+.button:hover, .button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.muted { color: var(--muted); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--bg); padding: 0.5rem 1rem; }
+
+/* Photos and 3D scenes appear once they are ready, never half loaded. */
+.js .fade { opacity: 0; transform: translateY(1.25rem); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.js .fade.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

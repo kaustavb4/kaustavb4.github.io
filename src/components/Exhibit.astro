@@ -1,0 +1,72 @@
+---
+// One model with the robot driving up to it, for the top of a project page.
+interface Props { model: string }
+const { model } = Astro.props;
+const wheel = model === 'robot';
+---
+
+<div class="wrap narrow" data-exhibit={model} data-scene hidden>
+  <div class="box scene">
+    {wheel && (
+      <div class="shapes" role="group" aria-label="Choose a shape">
+        <button class="button" type="button" data-shape="wheel" aria-pressed="true">Wheel</button>
+        <button class="button" type="button" data-shape="leg" aria-pressed="false">Leg</button>
+        <button class="button" type="button" data-shape="ski" aria-pressed="false">Ski</button>
+      </div>
+    )}
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <p class="muted">A model I made for this site, not the real geometry.</p>
+</div>
+<script is:inline>
+  // Hold the space from the first paint; the scene fades into it.
+  {
+    const exhibit = document.querySelector('[data-exhibit]');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (gl) {
+      exhibit.hidden = false;
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } else exhibit.dataset.off = '';
+  }
+</script>
+
+<style>
+  .box { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .shapes { position: absolute; z-index: 1; top: 1.5rem; left: 1.5rem; display: flex; gap: 0.5rem; }
+  canvas { display: block; width: 100%; height: clamp(19rem, 54vh, 32rem); opacity: 0; transition: opacity 0.9s ease; }
+  .ready canvas { opacity: 1; }
+  p { font-size: 0.9rem; padding-top: 0.6rem; }
+</style>
+
+<script>
+  import type { Mode } from '../lib/morph';
+
+  const root = document.querySelector<HTMLElement>('[data-exhibit]');
+  const start = async (el: HTMLElement) => {
+    if (el.hidden) return;
+    const { createWorld } = await import('../lib/world');
+    await document.fonts.load('800 104px "Tektur Variable"', 'KB').catch(() => {});
+    const model = el.dataset.exhibit!;
+    const robot = model === 'robot';
+    const x = robot ? 0 : 50;
+    const world = createWorld(
+      el.querySelector('canvas')!,
+      [{ id: model, x, model: robot ? undefined : model, zoom: robot ? 0.68 : innerWidth < 700 ? 1.02 : 0.85 }],
+      () => ({ shiftX: 0, shiftY: robot ? 0.05 : 0.08 }),
+      x - 8,
+    );
+    world.drive(x);
+    world.ready.then(() => {
+      el.classList.add('ready');
+      dispatchEvent(new Event('sceneready'));
+    });
+    const buttons = el.querySelectorAll<HTMLButtonElement>('[data-shape]');
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        world.setMode(b.dataset.shape as Mode);
+      }),
+    );
+  };
+  if (root) start(root).catch((e) => { root.hidden = true; dispatchEvent(new Event('sceneready')); console.error(e); });
+</script>
