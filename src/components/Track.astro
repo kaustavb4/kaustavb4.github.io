@@ -128,18 +128,34 @@ const points = stops.map(({ id, x, model, zoom }) => ({ id, x, model, zoom }));
     const { createWorld } = await import('../lib/world');
     await document.fonts.load('800 104px "Tektur Variable"', 'KB').catch(() => {});
     const wide = matchMedia('(min-width: 901px)');
-    const world = createWorld(canvas, stops, () => (wide.matches ? { shiftX: 0.13, shiftY: 0.14 } : { shiftX: 0, shiftY: 0.2 }), -7);
 
-    const span = () => (track.offsetHeight - innerHeight) / (stops.length - 1);
+    // Measured from the stage, whose height stays put when a phone hides its address bar.
+    const stage = track.querySelector<HTMLElement>('.stage')!;
+    const span = () => (track.offsetHeight - stage.offsetHeight) / (stops.length - 1);
     const place = () => (scrollY - track.offsetTop) / span();
-    let current = -1;
-    const read = () => {
-      const p = Math.min(stops.length - 1, Math.max(0, place()));
+    const along = () => Math.min(stops.length - 1, Math.max(0, place()));
+    const spot = () => {
+      const p = along();
       const i = Math.floor(p);
       // Pause at each stop, then drive on.
       const f = Math.min(1, Math.max(0, (p - i - 0.22) / 0.56));
       const next = stops[Math.min(stops.length - 1, i + 1)];
-      world.drive(stops[i].x + (next.x - stops[i].x) * f * f * (3 - 2 * f));
+      return stops[i].x + (next.x - stops[i].x) * f * f * (3 - 2 * f);
+    };
+    // Arrive from just behind the current stop, also when the page opens half way along.
+    const world = createWorld(canvas, stops, () => (wide.matches ? { shiftX: 0.13, shiftY: 0.14 } : { shiftX: 0, shiftY: 0.2 }), spot() - 7);
+
+    let current = -1;
+    let heading: number | null = null; // the stop a button or key press is scrolling to
+    let settle = 0;
+    const settled = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => (heading = null), 150);
+    };
+    const read = () => {
+      settled();
+      const p = along();
+      world.drive(spot());
       const near = Math.round(p);
       panels.forEach((el, n) => el.classList.toggle('on', n === near && Math.abs(p - n) < 0.36));
       if (near !== current) {
@@ -147,13 +163,16 @@ const points = stops.map(({ id, x, model, zoom }) => ({ id, x, model, zoom }));
         buttons.forEach((b, n) => (n === near ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       }
     };
-    const go = (n: number) =>
-      scrollTo({ top: track.offsetTop + Math.min(stops.length - 1, Math.max(0, n)) * span(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    const go = (n: number) => {
+      heading = Math.min(stops.length - 1, Math.max(0, n));
+      settled();
+      scrollTo({ top: track.offsetTop + heading * span(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
     buttons.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
     addEventListener('keydown', (e) => {
       if (e.altKey || e.metaKey || e.ctrlKey || place() > stops.length - 0.5) return;
-      if (e.key === 'ArrowRight') go(Math.round(place()) + 1);
-      if (e.key === 'ArrowLeft') go(Math.round(place()) - 1);
+      if (e.key === 'ArrowRight') go((heading ?? Math.round(place())) + 1);
+      if (e.key === 'ArrowLeft') go((heading ?? Math.round(place())) - 1);
     });
     addEventListener('scroll', read, { passive: true });
     addEventListener('resize', read);

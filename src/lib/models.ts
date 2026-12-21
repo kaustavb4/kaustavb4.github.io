@@ -51,7 +51,10 @@ const printer: Builder = (g) => {
     const depth = printing ? c / 0.68 : 1 - THREE.MathUtils.smoothstep(c, 0.7, 0.8);
     const lift = THREE.MathUtils.smoothstep(c, 0.7, 0.8) * (1 - THREE.MathUtils.smoothstep(c, 0.95, 1));
     stage.position.y = LEVEL - 0.04 - depth * 1.02 + lift * 0.35;
-    clip.constant = printing ? LEVEL : c > 0.94 ? -100 : 100;
+    clip.constant = printing ? LEVEL : 100;
+    const kept = printing ? 1 : 1 - THREE.MathUtils.smoothstep(c, 0.88, 0.95); // the finished part shrinks away
+    part.visible = kept > 0;
+    part.scale.setScalar(0.44 * Math.max(kept, 0.001));
     beam.visible = printing && (t * 1.6) % 1 < 0.65;
   };
 };
@@ -416,7 +419,7 @@ const court: Builder = (g) => {
     const c = (t % 3.4) / 3.4;
     if (c < 0.42) {
       const p = c / 0.42;
-      bball.position.set(-0.4 + p * 2.15, 1 + p * 2.6 + Math.sin(p * Math.PI) * 1.7, 0.6 - p);
+      bball.position.set(-0.4 + p * 2.15, 0.25 + p * 3.35 + Math.sin(p * Math.PI) * 1.7, 0.6 - p);
     } else {
       const p = (c - 0.42) / 0.58;
       const y = p < 0.36 ? 3.6 - (p / 0.36) ** 2 * 3.35 : 0.25 + Math.abs(Math.sin(((p - 0.36) / 0.64) * Math.PI * 2)) * (1 - p) * 1.3;

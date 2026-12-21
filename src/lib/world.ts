@@ -135,23 +135,40 @@ export function createWorld(canvas: HTMLCanvasElement, stops: Stop[], view: () =
 
   let x = start;
   let target = start;
-  let zoom = 1;
   let t = 1;
   let last = 0;
   let onscreen = true;
   let frame = 0;
 
+  // The framing depends only on where the robot is, so it eases from one stop's
+  // view to the next over the whole drive and can never cut.
+  const aim = () => {
+    const next = stops.findIndex((s) => s.x > x);
+    const b = stops[next < 0 ? stops.length - 1 : next];
+    const a = stops[next < 0 ? stops.length - 1 : Math.max(0, next - 1)];
+    const k = a === b ? 0 : THREE.MathUtils.smootherstep(x, a.x, b.x);
+    const mix = (of: (s: Stop) => number) => THREE.MathUtils.lerp(of(a), of(b), k);
+    // Narrow screens need more distance to fit a model next to the robot.
+    const dist = 19 * mix((s) => s.zoom ?? 1) * Math.max(1, 1.02 / camera.aspect);
+    const cx = x + mix((s) => (s.model ? 2.5 : 0.2));
+    camera.position.set(cx + 1.2, 1.6 + dist * 0.2, dist);
+    camera.lookAt(cx, 1.6, 0);
+    sun.position.set(x - 5, 13, 9);
+    sun.target.position.set(x + 1, 0, 0);
+  };
+
   const size = () => {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); // changes when the window moves to another screen
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const { shiftX, shiftY } = view();
     camera.setViewOffset(w, h, -shiftX * w, -shiftY * h, w, h);
     camera.updateProjectionMatrix();
+    aim();
   };
-  new ResizeObserver(size).observe(canvas);
   size();
 
   // Draw everything once now, so nothing has to be prepared mid-drive.
@@ -160,6 +177,10 @@ export function createWorld(canvas: HTMLCanvasElement, stops: Stop[], view: () =
   scene.traverse((o) => (o.frustumCulled = false));
   renderer.render(scene, camera);
   scene.traverse((o) => (o.frustumCulled = !(o instanceof THREE.InstancedMesh)));
+  new ResizeObserver(() => {
+    size();
+    renderer.render(scene, camera); // resizing wipes the canvas, so redraw before it is shown
+  }).observe(canvas);
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -174,15 +195,7 @@ export function createWorld(canvas: HTMLCanvasElement, stops: Stop[], view: () =
       b.g.visible = Math.abs(b.x - x) < 21;
       if (b.g.visible) b.tick(t, still.matches ? 0 : dt, speed);
     }
-    const near = stops.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
-    zoom = THREE.MathUtils.damp(zoom, near.zoom ?? 1, 2.5, dt);
-    // Narrow screens need more distance to fit a model next to the robot.
-    const dist = 19 * zoom * Math.max(1, 1.02 / camera.aspect);
-    const cx = x + (near.model ? 2.5 : 0.2);
-    camera.position.set(cx + 1.2, 1.6 + dist * 0.2, dist);
-    camera.lookAt(cx, 1.6, 0);
-    sun.position.set(x - 5, 13, 9);
-    sun.target.position.set(x + 1, 0, 0);
+    aim();
     renderer.render(scene, camera);
   };
   const run = () => {

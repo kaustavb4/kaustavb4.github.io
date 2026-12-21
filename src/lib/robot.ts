@@ -46,7 +46,7 @@ export function createRobot(parent: THREE.Object3D) {
       const strut = add(root, cyl(0.07, 1), mat.metal);
       return { g, strut, side };
     });
-    return { ax, rim, vein, arms, wheels, pts: [] as Pt[], leg: -1, ski: -1 };
+    return { ax, rim, vein, arms, wheels, pts: [] as Pt[], leg: -1, ski: -1, turns: 0 };
   });
 
   const body = new THREE.Group();
@@ -116,12 +116,12 @@ export function createRobot(parent: THREE.Object3D) {
           a.vein.update([a.pts]);
           a.arms.update(spokes(a.pts));
         }
-        // The wheel looks the same every 60 degrees, so only the remainder matters
-        // and it can fade out as the wheel turns into something else.
-        let roll = (-x / R) % STEP;
-        if (roll > STEP / 2) roll -= STEP;
-        if (roll < -STEP / 2) roll += STEP;
+        // The wheel looks the same every 60 degrees, so whole steps can be dropped and
+        // the rest fades out as the wheel turns into something else. Steps are only
+        // dropped while that can't be seen: when fully round, or not turning at all.
         const round = Math.max(0, 1 - (leg + ski) * 3);
+        if (round === 0 || round > 0.999) a.turns = Math.round(-x / R / STEP);
+        const roll = -x / R - a.turns * STEP;
 
         const contact = a.wheels.map((w, wi) => {
           const swing = 0.42 * Math.sin(x * 2.4 + (wi === ai ? 0 : Math.PI)) * leg;
