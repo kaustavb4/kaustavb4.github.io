@@ -6,7 +6,8 @@ import airplane from '../assets/airplane.jpg';
 import wheelAssembly from '../assets/wheel/assembly.jpg';
 import wheelCad from '../assets/wheel/cad.jpg';
 import tableLeg from '../assets/table-leg.png';
-import femApp from '../assets/fem-app.png';
+import femMesh from '../assets/fem-mesh.png';
+import femStress from '../assets/fem-stress.png';
 import femRender from '../assets/renders/fem.png';
 import robotRender from '../assets/renders/robot.png';
 import printerRender from '../assets/renders/printer.png';
@@ -234,8 +235,10 @@ export const projects: Project[] = [
     date: 'September 2026 – present',
     tools: ['Python', 'React', 'D3'],
     modelNote: 'Three parts solved by the app. The bending is exaggerated so you can see it.',
-    image: femApp,
-    alt: 'The app showing an L-shaped bracket colored by stress, with the highest stress at the inside corner',
+    gallery: [
+      { src: femMesh, alt: 'A link arm with three round holes, divided into a mesh of small triangles that get finer around the holes', caption: 'The app splits a part into small pieces.' },
+      { src: femStress, alt: 'The same arm colored by stress, from blue to red, highest beside the large fixed hole and along the lower edge', caption: 'Then it shows where the stress is.' },
+    ],
     sections: [
       {
         heading: 'What it does',
