@@ -103,6 +103,7 @@ const points = stops.map(({ id, x, model, zoom }) => ({ id, x, model, zoom }));
   .dial button:hover { border-color: var(--ink); }
   .dial button[aria-current] { border-color: var(--accent); font-weight: 700; }
 
+  @media (max-width: 1150px) { .dial button { font-size: 0.78rem; } }
   @media (max-width: 900px) {
     .live .panel { top: 7.5rem; right: 0; max-width: 36rem; }
     .panel h2 { font-size: 1.65rem; margin-bottom: 0.6rem; }

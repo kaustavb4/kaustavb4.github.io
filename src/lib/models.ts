@@ -2,6 +2,7 @@
 // that animates it: t = seconds, wind = how fast the robot is moving.
 import * as THREE from 'three';
 import { add, ball, box, cyl, mat, Rods, Sweep } from './kit';
+import { build as solved, pulse } from './fem';
 import { heading, REST, solveLeg, type Joint } from './leg';
 import { blend, N, spokes, SPOKES, type Pt } from './morph';
 
@@ -287,6 +288,21 @@ const table: Builder = (g) => {
   };
 };
 
+/** The bracket from the FEM Visualizer, hung from a test frame. */
+const stress: Builder = (g) => {
+  const S = 2.9;
+  const TOP = 4.1; // height the bracket hangs from
+  const part = solved();
+  part.holder.scale.setScalar(S);
+  part.holder.position.set(0.55, TOP - (1 + part.holder.children[0].position.y) * S, 0);
+  g.add(part.holder);
+  const wall = part.holder.position.x + (0.175 + part.holder.children[0].position.x) * S; // middle of the held edge
+  add(g, box(4, 0.2, 1.7, 0.08), mat.metal, [0.2, 0.1, 0]);
+  add(g, box(0.3, TOP + 0.49, 0.5, 0.06), mat.metal, [-1.6, (TOP + 0.69) / 2, 0]);
+  add(g, box(wall + 2.5, 0.3, 0.5, 0.06), mat.metal, [(wall - 1) / 2, TOP + 0.44, 0]);
+  return (t) => part.set(0.35 + 0.65 * pulse(t)); // never fully unloaded, so its colors always show
+};
+
 const racer: Builder = (g) => {
   const s = new THREE.Shape();
   s.moveTo(-2, 0.3);
@@ -433,4 +449,4 @@ const court: Builder = (g) => {
   };
 };
 
-export const models: Record<string, Builder> = { printer, tunnel, turbine, crane, table, racer, airfield, court };
+export const models: Record<string, Builder> = { printer, tunnel, turbine, crane, table, stress, racer, airfield, court };

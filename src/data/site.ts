@@ -409,9 +409,19 @@ export const stops: TrackStop[] = [
     link: { href: '/project/robotictable', text: 'Where it’s at' },
   },
   {
+    id: 'stress',
+    label: 'Stress',
+    x: 123,
+    model: 'stress',
+    title: 'See where a part strains',
+    text: 'I built a web app that shows where a part is stressed, how it bends and whether it will hold. You can draw your own part and load it.',
+    meta: 'Independent project, 2026 – present',
+    link: { href: '/project/fem-visualizer', text: 'Inside the app' },
+  },
+  {
     id: 'racing',
     label: 'Race car',
-    x: 123,
+    x: 141,
     model: 'racer',
     title: 'Carbon fiber, at speed',
     text: 'I’m on the structures team for Wisconsin Racing, our Formula SAE team. We work on the monocoque, the carbon fiber shell that holds the driver and everything else.',
@@ -420,7 +430,7 @@ export const stops: TrackStop[] = [
   {
     id: 'airfield',
     label: 'Airfield',
-    x: 141,
+    x: 159,
     model: 'airfield',
     title: 'I also park airplanes',
     text: 'Every summer at EAA AirVenture in Oshkosh, I marshal vintage aircraft into their spots. In class, I spent a semester on whether electric and hydrogen planes could replace the ones we fly now.',
@@ -430,7 +440,7 @@ export const stops: TrackStop[] = [
   {
     id: 'court',
     label: 'Off the clock',
-    x: 159,
+    x: 177,
     model: 'court',
     title: 'Off the clock',
     text: 'I write, mix and release music as k.b. I also play intramural basketball and soccer.',

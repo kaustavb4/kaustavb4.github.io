@@ -64,10 +64,10 @@ export function createWorld(canvas: HTMLCanvasElement, stops: Stop[], view: () =
   scene.add(floor);
 
   // Scale markings along the lane
-  const ticks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat.ink, 520);
+  const ticks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat.ink, 565);
   const o = new THREE.Object3D();
   o.rotation.x = -Math.PI / 2;
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 565; i++) {
     const len = i % 10 === 0 ? 0.7 : i % 5 === 0 ? 0.45 : 0.22;
     o.position.set(-25 + i * 0.4, 0.004, LANE + 1.7 + len / 2);
     o.scale.set(i % 10 === 0 ? 0.05 : 0.025, len, 1);

@@ -25,7 +25,10 @@ const moving = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position + vec3(move * bend * load, 0.0), 1.0);
   }`;
 
-function build(part: (typeof parts)[number]) {
+/** How hard the part is loaded at time t, from 0 to 1 and back. */
+export const pulse = (t: number) => 0.5 - 0.5 * Math.cos(t * 1.5);
+
+export function build(part: (typeof parts)[number] = parts[0]) {
   const g = new THREE.Group();
   const xs = part.nodes.map((n) => n[0]);
   const ys = part.nodes.map((n) => n[1]);
@@ -99,6 +102,16 @@ function build(part: (typeof parts)[number]) {
   const solid = new THREE.Mesh(geo({ pos, move, stress, shade }), skin);
   const mesh = new THREE.LineSegments(geo(line), ink);
   solid.frustumCulled = mesh.frustumCulled = false; // they move in the shader
+  // Its shadow has to bend too.
+  const shadow = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+  shadow.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { load: uniforms.load, bend: uniforms.bend });
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', 'attribute vec2 move;\nuniform float load;\nuniform float bend;\nvoid main() {')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xy += move * bend * load;');
+  };
+  solid.customDepthMaterial = shadow;
+  solid.castShadow = true;
   g.add(solid, mesh);
 
   // The wall it is held by
@@ -181,7 +194,7 @@ export function createFem(canvas: HTMLCanvasElement) {
   let t = 0;
   let last = 0;
   let frame = 0;
-  const load = () => (still.matches ? 1 : 0.5 - 0.5 * Math.cos(t * 1.5));
+  const load = () => (still.matches ? 1 : pulse(t));
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
