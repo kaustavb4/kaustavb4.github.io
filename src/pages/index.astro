@@ -4,8 +4,8 @@ import Track from '../components/Track.astro';
 import Tile from '../components/Tile.astro';
 import { projects, experience, skills, statement } from '../data/site';
 // Tile widths, in the order of the project list. Each desktop row adds up to six columns.
-const spans = [4, 2, 3, 3, 2, 4, 2, 4];
-const order = ['Shape-morphing wheel', 'DLP resin printer', 'Vertical-axis wind turbine', 'Joystick-controlled crane', 'Walking table', 'Wind tunnel probe support and airfoils', 'Voice-controlled kitchen', 'Electric and hydrogen aircraft'];
+const spans = [4, 2, 2, 4, 3, 3, 2, 2, 2];
+const order = ['Shape-morphing wheel', 'DLP resin printer', 'Vertical-axis wind turbine', 'FEM Visualizer', 'Joystick-controlled crane', 'Walking table', 'Wind tunnel probe support and airfoils', 'Voice-controlled kitchen', 'Electric and hydrogen aircraft'];
 const tiles = [...projects].sort((a, b) => order.indexOf(a.title) - order.indexOf(b.title));
 const words = statement.split(' ');
 ---

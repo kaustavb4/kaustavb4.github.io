@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Exhibit from '../../components/Exhibit.astro';
+import FemDemo from '../../components/FemDemo.astro';
 import LegMotion from '../../components/LegMotion.astro';
 import Tile from '../../components/Tile.astro';
 import { projects } from '../../data/site';
@@ -21,8 +22,10 @@ const { project: p, next } = Astro.props;
     <div class="wrap narrow top">
       <h1>{p.title}</h1>
       <p class="lede">{p.summary}</p>
+      {p.open && <p class="open"><a href={p.open.href}>{p.open.text}</a>{p.open.note && <span class="muted">{p.open.note}</span>}</p>}
     </div>
 
+    {p.fem && <FemDemo note={p.modelNote} />}
     {p.model && <Exhibit model={p.model} note={p.modelNote} />}
     {p.image && (
       <div class="wrap narrow real">
@@ -89,6 +92,10 @@ const { project: p, next } = Astro.props;
   .top { padding-block: clamp(6.5rem, 13vw, 10rem) clamp(2.25rem, 5vw, 4rem); }
   h1 { max-width: 13em; }
   .lede { font-size: clamp(1.25rem, 2.3vw, 1.75rem); line-height: 1.35; max-width: 30em; margin-top: 1.25rem; color: var(--muted); text-wrap: balance; }
+  .open { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 2rem; }
+  .open a { font-weight: 600; text-decoration: none; padding: 0.7rem 1.5rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); transition: background-color 0.2s; }
+  .open a:hover { background: var(--ink); }
+  .open span { font-size: 0.95rem; }
   .real { padding-top: 1.25rem; }
   .photo { width: 100%; height: auto; max-height: 80vh; object-fit: cover; border-radius: var(--radius); }
   .pair { display: grid; gap: 1.25rem; }

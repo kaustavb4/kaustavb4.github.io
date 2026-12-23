@@ -1,0 +1,57 @@
+---
+// Real results from the FEM Visualizer app, bending in 3D. For the top of its project page.
+import parts from '../data/fem.json';
+interface Props { note?: string }
+const { note } = Astro.props;
+---
+
+<div class="wrap narrow" data-fem data-scene hidden>
+  <div class="box scene">
+    <div class="shapes" role="group" aria-label="Choose a part">
+      {parts.map((p, i) => <button class="button" type="button" data-part={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <p class="scale"><span>Low stress</span><i></i><span>High</span></p>
+  </div>
+  <p class="muted note">{note}</p>
+</div>
+<script is:inline>
+  // Hold the space from the first paint; the scene fades into it.
+  {
+    const demo = document.querySelector('[data-fem]');
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (gl) {
+      demo.hidden = false;
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } else demo.dataset.off = '';
+  }
+</script>
+
+<style>
+  .box { position: relative; border-radius: var(--radius); overflow: hidden; }
+  .shapes { position: absolute; z-index: 1; top: 1.5rem; left: 1.5rem; display: flex; gap: 0.5rem; }
+  canvas { display: block; width: 100%; height: clamp(22rem, 60vh, 36rem); opacity: 0; transition: opacity 0.9s ease; }
+  .ready canvas { opacity: 1; }
+  .scale { position: absolute; left: 1.5rem; bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; font-weight: 500; }
+  .scale i { width: clamp(5rem, 14vw, 9rem); height: 0.5rem; border-radius: 1rem; background: linear-gradient(90deg, #1a237e, #1565c0, #0288d1, #00bcd4, #26a69a, #66bb6a, #d4e157, #ffca28, #ffa726, #ef5350, #b71c1c); box-shadow: 0 0 0 1.5px var(--ink); }
+  .note { font-size: 0.9rem; padding-top: 0.6rem; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fem]');
+  const start = async (el: HTMLElement) => {
+    if (el.hidden) return;
+    const { createFem } = await import('../lib/fem');
+    const demo = createFem(el.querySelector('canvas')!);
+    const buttons = el.querySelectorAll<HTMLButtonElement>('[data-part]');
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        demo.show(b.dataset.part!);
+      }),
+    );
+    el.classList.add('ready');
+    dispatchEvent(new Event('sceneready'));
+  };
+  if (root) start(root).catch((e) => { root.hidden = true; dispatchEvent(new Event('sceneready')); console.error(e); });
+</script>

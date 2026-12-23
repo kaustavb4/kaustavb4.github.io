@@ -6,6 +6,8 @@ import airplane from '../assets/airplane.jpg';
 import wheelAssembly from '../assets/wheel/assembly.jpg';
 import wheelCad from '../assets/wheel/cad.jpg';
 import tableLeg from '../assets/table-leg.png';
+import femApp from '../assets/fem-app.png';
+import femRender from '../assets/renders/fem.png';
 import robotRender from '../assets/renders/robot.png';
 import printerRender from '../assets/renders/printer.png';
 import tunnelRender from '../assets/renders/tunnel.png';
@@ -42,6 +44,10 @@ export interface Project {
   glow?: string;
   /** 3D model shown on the project page; see src/lib/models.ts. */
   model?: string;
+  /** Shows the stress demo (src/components/FemDemo.astro) in place of a 3D model. */
+  fem?: boolean;
+  /** Button under the summary. */
+  open?: { href: string; text: string; note?: string };
   /** Replaces the line under the 3D model. */
   modelNote?: string;
   sections?: { heading: string; body: string[] }[];
@@ -209,6 +215,35 @@ export const projects: Project[] = [
       {
         heading: 'Where it is now',
         body: ['I’m working on the legs, the sensors, the controls and the CAD.'],
+      },
+    ],
+  },
+  {
+    title: 'FEM Visualizer',
+    slug: 'fem-visualizer',
+    fem: true,
+    render: femRender,
+    glow: '#8a5f86',
+    summary: 'A web app that shows where a part is stressed, how it bends and whether it will hold.',
+    open: {
+      href: 'https://fem-visualizer.onrender.com',
+      text: 'Open the app',
+      note: 'It can take up to a minute to wake up.',
+    },
+    context: 'Independent project',
+    date: 'September 2026 – present',
+    tools: ['Python', 'React', 'D3'],
+    modelNote: 'Three parts solved by the app. The bending is exaggerated so you can see it.',
+    image: femApp,
+    alt: 'The app showing an L-shaped bracket colored by stress, with the highest stress at the inside corner',
+    sections: [
+      {
+        heading: 'What it does',
+        body: ['Pick a ready-made part or draw your own, then choose where it’s held and where it’s loaded. The app colors it by stress and shows how it bends.'],
+      },
+      {
+        heading: 'How it works',
+        body: ['It splits a flat part into hundreds of small pieces, then solves for how they all move together under the load. That’s the finite element method, or FEM.'],
       },
     ],
   },
